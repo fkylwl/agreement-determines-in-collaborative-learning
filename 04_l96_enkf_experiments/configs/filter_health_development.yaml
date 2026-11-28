@@ -1,0 +1,35 @@
+system:
+  dimension: 40
+  forcing: 8.0
+  dt: 0.05
+  spinup_steps: 500
+  climatology_steps: 2000
+  climatology_stride: 2
+  assimilation_steps: 1
+  warmup_cycles: 80
+  measured_cycles: 240
+enkf:
+  members: 20
+  initial_spread: 1.0
+  observation_sigma: 1.0
+  inflation: 1.2
+  localization_radius: 0.0
+experiment:
+  seeds: [95003, 95004]
+  scenarios: [dense_obs, sparse_obs]
+health_grid:
+  inflations: [1.10, 1.20, 1.30]
+  localization_radii: [0.0, 2.0, 4.0, 6.0]
+health:
+  mean_analysis_nrmse_max: 0.5
+  analysis_improvement_fraction_min: 0.5
+  analysis_vs_forecast_delta_max: 0.0
+  analysis_vs_climatology_delta_max: -0.2
+  last_minus_first_nrmse_max: 0.1
+  spread_skill_ratio_min: 0.3
+  spread_skill_ratio_max: 2.5
+protocol:
+  stage: filter_health_development
+  frozen: true
+  independent_unit: seed
+eps: 1.0e-12

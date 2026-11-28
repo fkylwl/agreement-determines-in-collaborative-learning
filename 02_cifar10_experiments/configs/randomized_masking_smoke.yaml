@@ -1,0 +1,70 @@
+dataset:
+  name: cifar10
+  root: data/raw
+  download: false
+  max_train_examples: 800
+  validation_size: 100
+  server_probe_size: 50
+  server_audit_probe_size: 50
+  split_seed: 20260717
+  probe_split_seed: 20260718
+  audit_split_seed: 20260719
+partition:
+  clients: 4
+  min_examples_per_client: 10
+experiment:
+  seeds: [10100]
+  rounds: 3
+  learning_rate: 0.05
+  local_epochs: 1
+  operators: [fedavg, fedprox, fedadam]
+  scenarios:
+    - {name: smoke, dirichlet_alpha: 5.0, client_fraction: 0.5, delay: 1}
+federated:
+  fedprox_mu: 0.01
+server_optimizer:
+  server_lr: 0.01
+  beta1: 0.9
+  beta2: 0.99
+  tau: 0.001
+training:
+  device: cpu
+  deterministic: true
+  width: 16
+  norm_groups: 8
+  batch_size: 32
+  max_batches_per_epoch: 1
+  momentum: 0.9
+  weight_decay: 0.0005
+  lr_schedule: cosine
+  lr_min_factor: 0.1
+measurement:
+  first_round: 1
+  last_round: 2
+  interval: 1
+  doses: [0.0, 0.5]
+  history_lags: [1]
+  dose_seed: 2026072701
+  history_lag_seed: 2026072702
+  direction_sign_seed: 2026072703
+  balanced_coefficient_seed: 2026072704
+  scale_reference: median_client_update_norm
+projection:
+  type: countsketch_sign
+  panels: 2
+  buckets: 32
+  hash_seed: 2026072711
+  sign_seed: 2026072712
+  zero_sign: 1
+integrity:
+  local_energy_atol: 1.0e-10
+  injected_energy_relative_tolerance: 2.0e-6
+  common_mean_shift_tolerance: 2.0e-6
+  balanced_mean_relative_tolerance: 2.0e-6
+  balanced_coefficient_atol: 1.0e-10
+protocol:
+  name: randomized_common_mode_masking
+  phase: smoke
+  design_frozen_before_runner_implementation: true
+  requires_integrity_release: false
+eps: 1.0e-12

@@ -1,0 +1,66 @@
+protocol:
+  name: cifar10_learned_state_validation_development_20260922
+  stage: development
+  expected_jobs: 12
+  independent_unit: seed
+dataset:
+  name: cifar10
+  root: data/raw
+  download: false
+  max_train_examples: null
+  validation_size: 5000
+  server_probe_size: 1000
+  server_audit_probe_size: 1000
+  split_seed: 20260717
+  probe_split_seed: 20260718
+  audit_split_seed: 20260719
+partition:
+  clients: 20
+  min_examples_per_client: 20
+experiment:
+  seeds: [10413, 10414, 10415]
+  rounds: 120
+  learning_rate: 0.05
+  local_epochs: 2
+  operators: [fedavg, fedprox]
+  scenarios:
+    - {name: sync, dirichlet_alpha: 0.5, client_fraction: 0.5, delay: 0}
+    - {name: delayed, dirichlet_alpha: 0.5, client_fraction: 0.5, delay: 2}
+federated:
+  fedprox_mu: 0.01
+server_optimizer:
+  server_lr: 0.01
+  beta1: 0.9
+  beta2: 0.99
+  tau: 0.001
+training:
+  device: cuda:0
+  deterministic: true
+  model: resnet20_gn
+  width: 16
+  norm_groups: 8
+  batch_size: 128
+  max_batches_per_epoch: 20
+  momentum: 0.9
+  weight_decay: 0.0005
+  lr_schedule: cosine
+  lr_min_factor: 0.1
+evaluation:
+  interval: 5
+  validation_batch_size: 256
+  validation_max_batches: null
+  audit_batch_size: 256
+  audit_max_batches: 4
+state_definition:
+  primary_accuracy_threshold: 0.35
+  sensitivity_accuracy_thresholds: [0.40, 0.50]
+  ce_threshold: 2.302585092994046
+  consecutive_points: 3
+  late_window: [85, 90, 95, 100, 105, 110, 115, 120]
+finite_step:
+  audit_enabled: true
+  audit_interval: 5
+  ell_values: [0.25, 0.5, 1.0, 2.0, 4.0, 8.0]
+  save_replay_checkpoints: true
+  replay_checkpoint_rounds: [5, 60, 85, 90, 95, 100, 105, 110, 115, 120]
+eps: 1.0e-12

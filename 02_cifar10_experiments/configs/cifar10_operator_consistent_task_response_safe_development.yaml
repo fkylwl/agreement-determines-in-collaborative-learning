@@ -1,0 +1,65 @@
+protocol:
+  name: cifar10_operator_consistent_task_response_safe_development
+  stage: development
+  expected_jobs: 48
+  integrity_atol: 5.0e-05
+  bootstrap_replicates: 20000
+  bootstrap_seed: 2026082717
+  document: OPERATOR_CONSISTENT_TASK_RESPONSE_PROTOCOL_20260826.md
+dataset:
+  name: cifar10
+  root: data/raw
+  download: false
+  max_train_examples: null
+  validation_size: 5000
+  server_probe_size: 1000
+  server_audit_probe_size: 1000
+  split_seed: 20260717
+  probe_split_seed: 20260718
+  audit_split_seed: 20260719
+partition: {clients: 20, min_examples_per_client: 64}
+experiment:
+  seeds: [14531, 14532, 14533, 14534]
+  rounds: 120
+  learning_rate: 0.05
+  local_epochs: 2
+  operators: [fedavg, fedprox, fedadam]
+  arms: [natural, static_longitudinal, task_blind_safe_longitudinal, task_response_safe_longitudinal]
+  scenarios:
+    - {name: strong_delayed, dirichlet_alpha: 0.1, client_fraction: 0.25, delay: 2}
+federated: {fedprox_mu: 0.01}
+server_optimizer: {server_lr: 0.01, beta1: 0.9, beta2: 0.99, tau: 0.001}
+training:
+  device: cuda:0
+  deterministic: true
+  model: tinyvgg_bn
+  width: 32
+  norm_groups: 8
+  batch_size: 128
+  max_batches_per_epoch: 20
+  momentum: 0.9
+  weight_decay: 0.0005
+  lr_schedule: cosine
+  lr_min_factor: 0.1
+evaluation:
+  interval: 5
+  batch_size: 256
+  max_validation_batches: null
+  max_test_batches: null
+operator_consistent_task_response:
+  fixed_alpha: 0.3875
+  samples_per_client: 4
+  local_response_examples_per_client: 32
+  local_response_seed: 2026082721
+  response_seed: 2026082727
+  response_confidence: 0.95
+  switch_penalty: 0.001
+  scalar_bits: 32
+  blind_p01: 0.5
+  blind_p10: 0.5
+development_rule:
+  minimum_pooled_blind_loss_auc_gain: 0.0
+  minimum_positive_operators: 2
+  minimum_pooled_static_loss_auc_gain: 0.0
+  natural_accuracy_noninferiority_margin: 0.01
+eps: 1.0e-12

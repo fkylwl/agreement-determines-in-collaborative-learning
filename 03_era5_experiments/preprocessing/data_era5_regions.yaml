@@ -1,0 +1,38 @@
+type: era5
+task: multivariate_forecasting
+time_dim: time
+variables:
+  - 2m_temperature
+  - surface_pressure
+  - 10m_u_component_of_wind
+  - 10m_v_component_of_wind
+prediction_horizon_hours: 24
+window_hours: 168
+count_examples: false
+
+regions:
+  - client_id: east_asia
+    name: East Asia
+    lat_range: [20, 50]
+    lon_range: [100, 145]
+    path: data/raw/era5/east_asia.nc
+  - client_id: europe
+    name: Europe
+    lat_range: [35, 70]
+    lon_range: [-10, 40]
+    path: data/raw/era5/europe.nc
+  - client_id: north_america
+    name: North America
+    lat_range: [25, 60]
+    lon_range: [-130, -65]
+    path: data/raw/era5/north_america.nc
+  - client_id: tropics
+    name: Tropics
+    lat_range: [-20, 20]
+    lon_range: [0, 360]
+    path: data/raw/era5/tropics.nc
+  - client_id: arctic
+    name: Arctic
+    lat_range: [66.5, 90]
+    lon_range: [0, 360]
+    path: data/raw/era5/arctic.nc

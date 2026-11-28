@@ -1,0 +1,124 @@
+protocol:
+  name: cifar10_fedavg_task_information_endpoint_formal_holdout
+  portable: true
+  stage: formal_holdout
+  expected_jobs: 160
+  independent_unit: seed
+  document: FEDAVG_TASK_INFORMATION_ENDPOINT_CONFIRMATION_PROTOCOL_20260825.md
+  requires_frozen_manifest: true
+  frozen: true
+  integrity_atol: 2.0e-06
+  bootstrap_replicates: 20000
+  bootstrap_seed: 2026082507
+  randomization_replicates: 1000000
+  randomization_seed: 2026082517
+  frozen_at_utc: '2026-08-25T08:28:13.854212+00:00'
+  selection_source: outcome_blind_development_action_trace
+dataset:
+  name: cifar10
+  root: data/raw
+  download: false
+  max_train_examples: null
+  validation_size: 5000
+  server_probe_size: 1000
+  server_audit_probe_size: 1000
+  split_seed: 20260717
+  probe_split_seed: 20260718
+  audit_split_seed: 20260719
+partition:
+  clients: 20
+  min_examples_per_client: 64
+experiment:
+  seeds:
+  - 13101
+  - 13102
+  - 13103
+  - 13104
+  - 13105
+  - 13106
+  - 13107
+  - 13108
+  - 13109
+  - 13110
+  - 13111
+  - 13112
+  - 13113
+  - 13114
+  - 13115
+  - 13116
+  - 13117
+  - 13118
+  - 13119
+  - 13120
+  - 13121
+  - 13122
+  - 13123
+  - 13124
+  - 13125
+  - 13126
+  - 13127
+  - 13128
+  - 13129
+  - 13130
+  - 13131
+  - 13132
+  - 13133
+  - 13134
+  - 13135
+  - 13136
+  - 13137
+  - 13138
+  - 13139
+  - 13140
+  rounds: 120
+  learning_rate: 0.05
+  local_epochs: 2
+  operators:
+  - fedavg
+  arms:
+  - natural
+  - static_dose_matched
+  - task_blind_schedule
+  - task_response
+  scenarios:
+  - name: strong_delayed
+    dirichlet_alpha: 0.1
+    client_fraction: 0.25
+    delay: 2
+server_optimizer:
+  server_lr: 0.01
+  beta1: 0.9
+  beta2: 0.99
+  tau: 0.001
+training:
+  device: cuda:0
+  deterministic: true
+  model: tinyvgg_bn
+  width: 32
+  norm_groups: 8
+  batch_size: 128
+  max_batches_per_epoch: 20
+  momentum: 0.9
+  weight_decay: 0.0005
+  lr_schedule: cosine
+  lr_min_factor: 0.1
+evaluation:
+  interval: 5
+  batch_size: 256
+  max_validation_batches: null
+  max_test_batches: null
+task_information_endpoint:
+  candidate_thetas:
+  - 0.0
+  - 0.5
+  static_theta: 0.18020833333333333
+  blind_p01: 0.3475409836065574
+  blind_p10: 0.6111111111111112
+  switch_penalty: 0.001
+  local_response_examples_per_client: 32
+  local_response_seed: 2026082521
+  samples_per_client: 4
+  response_seed: 2026082511
+  response_confidence: 0.95
+  scalar_bits: 32
+eps: 1.0e-12

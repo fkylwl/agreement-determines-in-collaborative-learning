@@ -1,0 +1,80 @@
+system:
+  dimension: 40
+  forcing: 8.0
+  dt: 0.05
+  spinup_steps: 500
+  climatology_steps: 2000
+  climatology_stride: 2
+  assimilation_steps: 1
+  warmup_cycles: 80
+  measured_cycles: 240
+enkf:
+  members: 20
+  initial_spread: 1.0
+  observation_sigma: 1.0
+  inflation: 1.1
+  localization_radius: 6.0
+experiment:
+  seeds:
+  - 97001
+  - 97002
+  - 97003
+  - 97004
+  - 97005
+  - 97006
+  - 97007
+  - 97008
+  - 97009
+  - 97010
+  scenarios:
+  - dense_obs
+  - sparse_obs
+pair:
+  event_cycles:
+  - 20
+  - 40
+  - 60
+  - 80
+  - 100
+  - 120
+  - 140
+  - 160
+  - 180
+  - 200
+  audit_lead_steps: 12
+  doses:
+  - 0.02
+selection:
+  integrity_tolerance: 2.0e-06
+  replay_tolerance: 1.0e-12
+  control_ordered_fraction_min: 0.9
+  control_contrast_magnitude_min: 1.0e-06
+health:
+  mean_analysis_nrmse_max: 0.5
+  analysis_improvement_fraction_min: 0.5
+  analysis_vs_forecast_delta_max: 0.0
+  analysis_vs_climatology_delta_max: -0.2
+  last_minus_first_nrmse_max: 0.1
+  spread_skill_ratio_min: 0.3
+  spread_skill_ratio_max: 2.5
+inference:
+  bootstrap_replicates: 20000
+  bootstrap_seed: 2026080813
+  favorable_seeds_min: 8
+protocol:
+  stage: formal_holdout_healthy
+  portable: true
+  frozen: true
+  requires_frozen_health: false
+  requires_frozen_selection: false
+  independent_unit: seed
+  paired_unit: seed_scenario_cycle
+  future_audit_unavailable_to_construction: true
+  frozen_health: true
+  selected_dose: 0.02
+  health_manifest: results/filter_health_freeze/manifest.json
+  selected_inflation: 1.1
+  selected_localization_radius: 6.0
+  selection_result: results/freeze_healthy/selection.json
+  manifest: results/freeze_healthy/manifest.json
+eps: 1.0e-12

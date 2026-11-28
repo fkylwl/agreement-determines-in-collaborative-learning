@@ -1,0 +1,88 @@
+dataset:
+  name: cifar10
+  root: data/raw
+  download: false
+  max_train_examples: null
+  validation_size: 5000
+  server_probe_size: 1000
+  server_audit_probe_size: 1000
+  split_seed: 20260717
+  probe_split_seed: 20260718
+  audit_split_seed: 20260719
+partition:
+  clients: 20
+  min_examples_per_client: 20
+experiment:
+  seeds: [10111, 10112, 10113, 10114, 10115, 10116, 10117, 10118, 10119, 10120]
+  rounds: 120
+  learning_rate: 0.05
+  local_epochs: 2
+  operators: [fedavg, fedprox, fedadam]
+  scenarios:
+    - {name: weak_noniid, dirichlet_alpha: 5.0, client_fraction: 1.0, delay: 0}
+    - {name: moderate_noniid, dirichlet_alpha: 0.5, client_fraction: 0.5, delay: 0}
+    - {name: strong_learnable, dirichlet_alpha: 0.2, client_fraction: 0.5, delay: 1}
+    - {name: strong_delayed, dirichlet_alpha: 0.1, client_fraction: 0.25, delay: 2}
+federated:
+  fedprox_mu: 0.01
+server_optimizer:
+  server_lr: 0.01
+  beta1: 0.9
+  beta2: 0.99
+  tau: 0.001
+training:
+  device: cuda:0
+  deterministic: true
+  width: 16
+  norm_groups: 8
+  batch_size: 128
+  max_batches_per_epoch: 20
+  momentum: 0.9
+  weight_decay: 0.0005
+  lr_schedule: cosine
+  lr_min_factor: 0.1
+measurement:
+  first_round: 20
+  last_round: 110
+  interval: 10
+  doses: [0.0, 0.25, 0.5, 1.0, 2.0]
+  history_lags: [1, 2, 4, 8]
+  dose_seed: 2026072701
+  history_lag_seed: 2026072702
+  direction_sign_seed: 2026072703
+  balanced_coefficient_seed: 2026072704
+  scale_reference: median_client_update_norm
+projection:
+  type: countsketch_sign
+  panels: 8
+  buckets: 256
+  hash_seed: 2026072711
+  sign_seed: 2026072712
+  zero_sign: 1
+integrity:
+  local_energy_atol: 1.0e-10
+  injected_energy_relative_tolerance: 2.0e-6
+  common_mean_shift_tolerance: 2.0e-6
+  balanced_mean_relative_tolerance: 2.0e-6
+  balanced_coefficient_atol: 1.0e-10
+inference:
+  independent_unit: seed
+  primary_estimand: common_minus_balanced_masking_dose_curve_auc
+  scenario_aggregation: equal_weight_within_seed_operator
+  round_aggregation: equal_weight_within_seed_operator_scenario_dose
+  dose_integration: trapezoidal
+  bootstrap_replicates: 20000
+  bootstrap_seed: 2026072721
+  exact_sign_flip: true
+  minimum_positive_seeds: 8
+  minimum_complete_seeds: 10
+  require_ci_lower_above_zero: true
+protocol:
+  name: randomized_common_mode_masking
+  phase: formal_holdout
+  design_frozen_before_runner_implementation: true
+  requires_integrity_release: true
+  released: false
+  development_seeds: [10101, 10102]
+  formal_seeds: [10111, 10112, 10113, 10114, 10115, 10116, 10117, 10118, 10119, 10120]
+eps: 1.0e-12

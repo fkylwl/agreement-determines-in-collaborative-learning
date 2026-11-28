@@ -1,0 +1,65 @@
+{
+  "protocol": {
+    "name": "cifar10_learned_state_validation_development_20260922",
+    "stage": "development",
+    "expected_jobs": 12,
+    "independent_unit": "seed"
+  },
+  "development_result": "results/cifar10_learned_state_validation_development_20260922",
+  "development_config": "configs/cifar10_learned_state_validation_development_20260922.yaml",
+  "state_definition": {
+    "primary_accuracy_threshold": 0.35,
+    "sensitivity_accuracy_thresholds": [
+      0.4,
+      0.5
+    ],
+    "ce_threshold": 2.302585092994046,
+    "consecutive_points": 3,
+    "late_window": [
+      85,
+      90,
+      95,
+      100,
+      105,
+      110,
+      115,
+      120
+    ]
+  },
+  "late_window": [
+    85,
+    90,
+    95,
+    100,
+    105,
+    110,
+    115,
+    120
+  ],
+  "scales": {
+    "fedavg": {
+      "s_x": 0.7400537248028287,
+      "s_M": 0.07202282333943506,
+      "n_scale_rows": 24,
+      "scale_source": "development delayed late window; all scheduled rows"
+    },
+    "fedprox": {
+      "s_x": 0.7224548930670084,
+      "s_M": 0.07388857336997724,
+      "n_scale_rows": 24,
+      "scale_source": "development delayed late window; all scheduled rows"
+    }
+  },
+  "max_decomposition_error": 1.301273613307785e-07,
+  "max_sync_loss_error": 0.0,
+  "tau_num": 1.3012736133077851e-06,
+  "ell_values": [
+    0.25,
+    0.5,
+    1.0,
+    2.0,
+    4.0,
+    8.0
+  ],
+  "scale_rows": 48
+}

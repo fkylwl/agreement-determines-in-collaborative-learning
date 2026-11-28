@@ -1,0 +1,7 @@
+extends: cifar10_natural_information_development.yaml
+protocol:
+  name: cifar10_information_increment_development
+  expected_jobs: 12
+experiment:
+  profiles:
+    - {name: delayed, delay: 2, arms: [g, gm, gmr]}

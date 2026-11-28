@@ -1,0 +1,177 @@
+protocol:
+  name: cifar10_natural_crossing_propagation_formal
+  stage: formal_holdout
+  frozen: true
+  requires_frozen_manifest: true
+  expected_jobs: 80
+  independent_unit: seed
+  bootstrap_replicates: 20000
+  bootstrap_seed: 2026090303
+  primary_estimand:
+    outcome: selected_minus_alternative_loss_gain
+    evaluation_set: independent_server_audit
+    horizon: 0
+    aggregation: mean_within_seed_across_observed_operator_event_units
+    minimum_seed_units: 12
+    one_sided_alpha: 0.05
+  endpoint_positivity_required: false
+  document: NATURAL_CROSSING_PROPAGATION_PROTOCOL_20260903.md
+  frozen_at_utc: '2026-09-03T09:12:40.603671+00:00'
+  development_result: results/cifar10_natural_crossing_propagation_development
+  selection_scope: event-support and runtime only; formal outcomes unread
+dataset:
+  name: cifar10
+  root: data/raw
+  download: false
+  max_train_examples: null
+  validation_size: 5000
+  server_probe_size: 1000
+  server_audit_probe_size: 1000
+  split_seed: 20260717
+  probe_split_seed: 20260718
+  audit_split_seed: 20260719
+partition:
+  clients: 20
+  min_examples_per_client: 64
+experiment:
+  rounds: 120
+  learning_rate: 0.05
+  local_epochs: 2
+  operators:
+  - fedavg
+  - fedprox
+  - fedadam
+  operator_seeds:
+    fedavg:
+    - 15101
+    - 15102
+    - 15103
+    - 15104
+    - 15105
+    - 15106
+    - 15107
+    - 15108
+    - 15109
+    - 15110
+    - 15111
+    - 15112
+    - 15113
+    - 15114
+    - 15115
+    - 15116
+    - 15117
+    - 15118
+    - 15119
+    - 15120
+    fedprox:
+    - 15101
+    - 15102
+    - 15103
+    - 15104
+    - 15105
+    - 15106
+    - 15107
+    - 15108
+    - 15109
+    - 15110
+    - 15111
+    - 15112
+    - 15113
+    - 15114
+    - 15115
+    - 15116
+    - 15117
+    - 15118
+    - 15119
+    - 15120
+    fedadam:
+    - 15101
+    - 15102
+    - 15103
+    - 15104
+    - 15105
+    - 15106
+    - 15107
+    - 15108
+    - 15109
+    - 15110
+    - 15111
+    - 15112
+    - 15113
+    - 15114
+    - 15115
+    - 15116
+    - 15117
+    - 15118
+    - 15119
+    - 15120
+    - 15121
+    - 15122
+    - 15123
+    - 15124
+    - 15125
+    - 15126
+    - 15127
+    - 15128
+    - 15129
+    - 15130
+    - 15131
+    - 15132
+    - 15133
+    - 15134
+    - 15135
+    - 15136
+    - 15137
+    - 15138
+    - 15139
+    - 15140
+  scenarios:
+  - name: strong_delayed
+    dirichlet_alpha: 0.1
+    client_fraction: 0.25
+    delay: 2
+federated:
+  fedprox_mu: 0.01
+server_optimizer:
+  server_lr: 0.01
+  beta1: 0.9
+  beta2: 0.99
+  tau: 0.001
+training:
+  device: cuda:0
+  deterministic: true
+  model: tinyvgg_bn
+  width: 32
+  norm_groups: 8
+  batch_size: 128
+  max_batches_per_epoch: 20
+  momentum: 0.9
+  weight_decay: 0.0005
+  lr_schedule: cosine
+  lr_min_factor: 0.1
+evaluation:
+  batch_size: 256
+  max_audit_batches: null
+  max_validation_batches: null
+probe:
+  direction_fraction: 0.5
+  direction_split_seed: 2026090304
+  direction_batch_size: 256
+  direction_max_batches: 4
+natural_crossing_propagation:
+  fixed_theta: 0.5
+  response_examples_per_client: 4
+  response_pool_size: 32
+  response_partition_seed: 2026090301
+  response_seed: 2026090302
+  response_confidence: 0.95
+  response_gain_floor: 0.0005
+  direction_alignment_floor: 0.02
+  horizons:
+  - 0
+  - 1
+  - 5
+  - 10
+  - 20
+  include_endpoint: true
+eps: 1.0e-12

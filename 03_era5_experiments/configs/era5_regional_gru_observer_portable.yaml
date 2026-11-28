@@ -1,0 +1,82 @@
+experiment:
+  name: era5_frozen_cross_domain_mechanism
+  seeds: [12001, 12002, 12003, 12004, 12005]
+  rounds: 60
+  scenarios:
+    - name: natural_sync
+      client_fraction: 1.0
+      max_delay: 0
+    - name: sampled_noniid
+      client_fraction: 0.44
+      max_delay: 0
+    - name: strong_delayed
+      client_fraction: 0.33
+      max_delay: 2
+
+dataset:
+  root: data/prepared/era5_patches_v2
+  sample_seed: 20260529
+  max_train_examples: 0
+  max_probe_examples: 0
+  max_eval_examples: 0
+
+temporal_splits:
+  train:
+    start: "2018-01-01T00:00:00"
+    end: "2023-01-01T00:00:00"
+  control:
+    start: "2023-01-01T00:00:00"
+    end: "2023-07-01T00:00:00"
+  audit:
+    start: "2023-07-01T00:00:00"
+    end: "2024-01-01T00:00:00"
+  validation:
+    start: "2024-01-01T00:00:00"
+    end: "2024-07-01T00:00:00"
+  test:
+    start: "2024-07-01T00:00:00"
+    end: "2025-01-01T00:00:00"
+
+training:
+  device: cuda:0
+  hidden_dim: 96
+  num_layers: 2
+  dropout: 0.05
+  local_epochs: 2
+  learning_rate: 0.008
+  batch_size: 128
+  max_batches_per_client: 8
+  momentum: 0.9
+  weight_decay: 0.0001
+  lr_schedule: cosine
+  lr_min_factor: 0.15
+  deterministic: true
+
+observer:
+  observer_only: true
+  frozen_from: "CIFAR causal descent-balance diagnostic"
+  epsilon: 1.0e-12
+  history_rounds: 20
+  positive_curvature_quantile: 0.90
+  minimum_curvature_samples: 6
+  cross_bootstrap_replicates: 32
+  cross_panel_size: null
+  probe_batch_size: 256
+  probe_batches_per_client: 1
+  harmful_definition: "next split-specific normalized MSE delta > 0"
+  primary_outcome: harmful_next_audit
+
+evaluation:
+  batch_size: 512
+  max_batches_per_client: 2
+
+analysis:
+  primary_predictor: predicted_descent_margin
+  comparator_predictors:
+    - first_order_transport
+    - task_alignment
+    - cross_snr
+    - received_drift_ratio
+  primary_unit: seed
+  bootstrap_replicates: 5000
+  bootstrap_seed: 20260721

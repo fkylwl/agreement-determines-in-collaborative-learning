@@ -1,0 +1,129 @@
+protocol:
+  name: cifar10_natural_reversal_smoke
+  frozen: false
+  prospective: false
+  observer_only: true
+  expected_jobs: 12
+  independent_unit: seed
+  development_seed: 10299
+  holdout_seeds: [10300]
+  primary_alignment_floor: 0.02
+  sensitivity_alignment_floors: [0.0, 0.01, 0.02, 0.05]
+  bootstrap_replicates: 100
+  bootstrap_seed: 2026080600
+  minimum_positive_seeds: 1
+  matched_scenario_pairs:
+    - [moderate_sync, moderate_delayed]
+    - [strong_sync, strong_delayed]
+
+dataset:
+  name: cifar10
+  root: data/raw
+  download: false
+  max_train_examples: 1000
+  validation_size: 100
+  server_probe_size: 100
+  server_audit_probe_size: 100
+  split_seed: 20260717
+  probe_split_seed: 20260718
+  audit_split_seed: 20260719
+
+partition:
+  clients: 4
+  min_examples_per_client: 5
+
+experiment:
+  seeds: [10300]
+  rounds: 3
+  learning_rate: 0.05
+  local_epochs: 1
+  doses: [1.0]
+  operators: [fedavg, fedprox, fedadam]
+  methods: [pseudo_sham]
+  scenarios:
+    - {name: moderate_sync, dirichlet_alpha: 0.5, client_fraction: 0.5, delay: 0}
+    - {name: moderate_delayed, dirichlet_alpha: 0.5, client_fraction: 0.5, delay: 2}
+    - {name: strong_sync, dirichlet_alpha: 0.1, client_fraction: 0.25, delay: 0}
+    - {name: strong_delayed, dirichlet_alpha: 0.1, client_fraction: 0.25, delay: 2}
+
+federated:
+  fedprox_mu: 0.01
+
+server_optimizer:
+  server_lr: 0.01
+  beta1: 0.9
+  beta2: 0.99
+  tau: 0.001
+
+training:
+  device: cuda:0
+  deterministic: true
+  width: 16
+  norm_groups: 8
+  batch_size: 64
+  max_batches_per_epoch: 1
+  momentum: 0.9
+  weight_decay: 0.0005
+  lr_schedule: cosine
+  lr_min_factor: 0.1
+
+evaluation:
+  interval: 1
+  batch_size: 128
+  max_validation_batches: 1
+  max_test_batches: 1
+
+probe:
+  interval: 1
+  batch_size: 128
+  max_batches: 1
+  audit_batch_size: 128
+  audit_max_batches: 1
+  track_step_response: true
+  step_response_interval: 1
+  step_response_batch_size: 128
+  step_response_max_batches: 1
+  audit_step_response_batch_size: 128
+  audit_step_response_max_batches: 1
+  cross_bootstrap_replicates: 4
+  cross_panel_size: null
+  temporal_window: 2
+
+observer:
+  monitoring_start_round: 1
+  reduced_local_epochs: 1
+  intervention_rounds: 1
+  latest_trigger_round: 2
+  forced_trigger_round: null
+  fast_window: 2
+  packet_min_age: 1
+  packet_cadence: 1
+  packet_rank: 0.80
+  packet_component_floor: 0.50
+  packet_persistence: 1
+  packet_hit_window: 1
+  random_age_choices: [1]
+  direction_ema_alpha: 0.25
+  restoration_history_window: 2
+
+gate:
+  cross_signal_min: 0.0
+  cross_snr_min: 1.0
+  cross_gate_mode: rolling_causal_rank
+  cross_rank_min: 0.60
+  cross_rank_window: 2
+  task_alignment_min: 0.10
+  task_alignment_source: pre_action_received
+  target_transport_fraction: 1.0
+  maximum_correction_scale: 1.0
+
+safe_step:
+  contraction: 0.5
+  sufficient_decrease: 0.0001
+  max_backtracks: 2
+  minimum_scale: 0.25
+
+output:
+  save_checkpoints: false
+
+eps: 1.0e-12
