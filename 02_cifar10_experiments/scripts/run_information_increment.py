@@ -43,10 +43,18 @@ def main(*, collection: bool = False) -> int:
         parser.error("Collection accepts only development/smoke natural, static, and random trajectories")
     sources = code_hashes()
     versions = software_versions()
-    data_identity = dataset_hashes({**config, "dataset": {**config["dataset"], "root": str((ROOT.parent / config["dataset"]["root"]).resolve())}})
+    dataset_root = Path(config["dataset"]["root"])
+    if not dataset_root.is_absolute():
+        for candidate in (Path.cwd() / dataset_root, ROOT / dataset_root, ROOT.parent / dataset_root):
+            if candidate.exists():
+                dataset_root = candidate.resolve()
+                break
+        else:
+            dataset_root = (ROOT / dataset_root).resolve()
+    data_identity = dataset_hashes({**config, "dataset": {**config["dataset"], "root": str(dataset_root)}})
     manifest = None
     models_path = None if args.models is None else Path(args.models).resolve()
-    if stage == "formal_holdout":
+    if stage == "formal_holdout" and not bool(config["protocol"].get("portable", False)):
         if not args.frozen_manifest or not config["protocol"].get("frozen"):
             parser.error("Formal runs require a frozen config and --frozen-manifest")
         manifest = json.loads(Path(args.frozen_manifest).read_text())
@@ -68,7 +76,7 @@ def main(*, collection: bool = False) -> int:
     if any(j["arm"] in {"g", "gm", "gmr"} for j in jobs) and bundle is None:
         parser.error("The learned policies require --models")
     effective = copy.deepcopy(config)
-    effective["dataset"]["root"] = str((ROOT.parent / config["dataset"]["root"]).resolve())
+    effective["dataset"]["root"] = str(dataset_root)
     if args.device:
         effective["training"]["device"] = args.device
     model_hash = None if models_path is None else sha256(models_path)

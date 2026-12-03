@@ -60,7 +60,9 @@ def exact_positive_sign_p(values: np.ndarray) -> float:
 
 
 def verify_analysis_freeze(metadata: dict, config: dict, script_path: Path) -> dict:
-    if not bool(config.get("protocol", {}).get("requires_frozen_manifest", False)):
+    if not bool(config.get("protocol", {}).get("requires_frozen_manifest", False)) or bool(
+        config.get("protocol", {}).get("portable", False)
+    ):
         return {"required": False, "passed": True}
     manifest_name = metadata.get("frozen_manifest_path")
     manifest_hash = metadata.get("frozen_manifest_sha256")

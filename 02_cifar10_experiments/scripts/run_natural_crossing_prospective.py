@@ -354,7 +354,9 @@ def main() -> int:
     protocol = source_config["protocol"]
     manifest_path = None
     manifest_hash = None
-    if bool(protocol.get("requires_frozen_manifest", False)):
+    if bool(protocol.get("requires_frozen_manifest", False)) and not bool(
+        protocol.get("portable", False)
+    ):
         if not bool(protocol.get("frozen", False)) or args.frozen_manifest is None:
             parser.error("Formal natural-crossing jobs require a frozen manifest")
         manifest_path = Path(args.frozen_manifest).resolve()

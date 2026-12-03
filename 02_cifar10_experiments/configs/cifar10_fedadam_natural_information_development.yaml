@@ -1,0 +1,7 @@
+extends: cifar10_natural_information_development.yaml
+protocol:
+  name: cifar10_fedadam_natural_information_development
+  expected_jobs: 12
+experiment:
+  seeds: [16401, 16402, 16403, 16404]
+  operators: [fedadam]

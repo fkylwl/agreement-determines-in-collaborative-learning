@@ -47,7 +47,9 @@ def main() -> int:
     config = metadata["config"]
     if not bool(config["protocol"].get("prospective_natural_crossing", False)):
         raise ValueError("Result is not a prospective natural-crossing study")
-    if bool(config["protocol"].get("requires_frozen_manifest", False)):
+    if bool(config["protocol"].get("requires_frozen_manifest", False)) and not bool(
+        config["protocol"].get("portable", False)
+    ):
         manifest_name = metadata.get("frozen_manifest_path")
         manifest_hash = metadata.get("frozen_manifest_sha256")
         if manifest_name is None or manifest_hash is None:

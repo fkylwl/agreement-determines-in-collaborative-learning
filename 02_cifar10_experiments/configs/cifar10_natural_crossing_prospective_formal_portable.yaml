@@ -1,0 +1,86 @@
+protocol:
+  name: cifar10_natural_crossing_prospective_formal
+  stage: formal_holdout
+  frozen: true
+  portable: true
+  requires_frozen_manifest: true
+  prospective_natural_crossing: true
+  expected_jobs: 30
+  independent_unit: seed
+  document: NATURAL_CROSSING_PROSPECTIVE_PROTOCOL_20260901.md
+  response_gain_floor: 0.0005
+  near_fiber_ratio_threshold: 0.5
+  bootstrap_replicates: 20000
+  bootstrap_seed: 2026090101
+  integrity_atol: 2.0e-06
+  frozen_at_utc: '2026-09-01T06:22:56.153063+00:00'
+  selection_source: predeclared_natural_crossing_holdout_after_geometry_only_development
+dataset:
+  name: cifar10
+  root: data/raw
+  download: false
+  max_train_examples: null
+  validation_size: 5000
+  server_probe_size: 1000
+  server_audit_probe_size: 1000
+  split_seed: 20260717
+  probe_split_seed: 20260718
+  audit_split_seed: 20260719
+partition:
+  clients: 20
+  min_examples_per_client: 64
+experiment:
+  seeds:
+  - 13201
+  - 13202
+  - 13203
+  - 13204
+  - 13205
+  - 13206
+  - 13207
+  - 13208
+  - 13209
+  - 13210
+  rounds: 120
+  learning_rate: 0.05
+  local_epochs: 2
+  operators:
+  - fedavg
+  - fedprox
+  - fedadam
+  scenarios:
+  - name: strong_delayed
+    dirichlet_alpha: 0.1
+    client_fraction: 0.25
+    delay: 2
+federated:
+  fedprox_mu: 0.01
+server_optimizer:
+  server_lr: 0.01
+  beta1: 0.9
+  beta2: 0.99
+  tau: 0.001
+training:
+  device: cuda:0
+  deterministic: true
+  model: tinyvgg_bn
+  width: 32
+  norm_groups: 8
+  batch_size: 128
+  max_batches_per_epoch: 20
+  momentum: 0.9
+  weight_decay: 0.0005
+  lr_schedule: cosine
+  lr_min_factor: 0.1
+evaluation:
+  interval: 5
+  batch_size: 256
+  max_validation_batches: null
+  max_test_batches: null
+natural_crossing:
+  fixed_theta: 0.5
+  response_examples_per_client: 4
+  response_pool_size: 32
+  response_seed: 2026090111
+  response_confidence: 0.95
+eps: 1.0e-12

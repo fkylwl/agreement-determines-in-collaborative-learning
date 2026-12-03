@@ -1,0 +1,133 @@
+protocol:
+  name: cifar10_information_increment_formal
+  stage: formal_holdout
+  expected_jobs: 200
+  integrity_atol: 2.0e-06
+  frozen: true
+  portable: true
+  primary_comparison: gmr_minus_gm_final_test_accuracy
+  minimum_effect_pp: 1.0
+dataset:
+  name: cifar10
+  root: data/raw
+  download: false
+  max_train_examples: null
+  validation_size: 5000
+  server_probe_size: 1000
+  server_audit_probe_size: 1000
+  split_seed: 20260717
+  probe_split_seed: 20260718
+  audit_split_seed: 20260719
+partition:
+  clients: 20
+  min_examples_per_client: 64
+experiment:
+  seeds:
+  - 16301
+  - 16302
+  - 16303
+  - 16304
+  - 16305
+  - 16306
+  - 16307
+  - 16308
+  - 16309
+  - 16310
+  - 16311
+  - 16312
+  - 16313
+  - 16314
+  - 16315
+  - 16316
+  - 16317
+  - 16318
+  - 16319
+  - 16320
+  - 16321
+  - 16322
+  - 16323
+  - 16324
+  - 16325
+  - 16326
+  - 16327
+  - 16328
+  - 16329
+  - 16330
+  - 16331
+  - 16332
+  - 16333
+  - 16334
+  - 16335
+  - 16336
+  - 16337
+  - 16338
+  - 16339
+  - 16340
+  operators:
+  - fedavg
+  rounds: 600
+  learning_rate: 0.05
+  local_epochs: 2
+  client_fraction: 0.25
+  dirichlet_alpha: 0.1
+  profiles:
+  - name: delayed
+    delay: 2
+    arms:
+    - natural
+    - static
+    - g
+    - gm
+    - gmr
+training:
+  device: cuda:0
+  threads: 1
+  deterministic: true
+  model: tinyvgg_bn
+  width: 32
+  batch_size: 128
+  max_batches_per_epoch: 20
+  momentum: 0.9
+  weight_decay: 0.0005
+  lr_schedule: cosine
+  lr_min_factor: 0.1
+server_optimizer:
+  server_lr: 0.01
+  beta1: 0.9
+  beta2: 0.99
+  tau: 0.001
+evaluation:
+  interval: 5
+  batch_size: 256
+  max_test_batches: null
+information_increment:
+  history_window: 8
+  response_pool_size: 32
+  response_examples: 4
+  response_seed: 2026091211
+  scalar_bits: 32
+  checkpoint_interval: 10
+  diagnostics: true
+  audit_enabled: true
+  measurement_mode: attribution
+selector_fit:
+  ridge_alphas:
+  - 0.001
+  - 0.01
+  - 0.1
+  - 1
+  - 10
+  - 100
+  tanh_alphas:
+  - 0.0001
+  - 0.001
+  mlp_max_iter: 200
+  switch_penalties:
+  - 0
+  - 0.001
+  decoder_caps:
+  - 0.25
+  - 1
+  - 4
+  - 16
+eps: 1.0e-12

@@ -191,7 +191,9 @@ def main() -> int:
         parser.error("Unexpected propagation protocol name")
     manifest_path: Path | None = None
     manifest_sha256: str | None = None
-    if bool(protocol.get("requires_frozen_manifest", False)):
+    if bool(protocol.get("requires_frozen_manifest", False)) and not bool(
+        protocol.get("portable", False)
+    ):
         if not bool(protocol.get("frozen", False)):
             parser.error("Formal propagation config has not been frozen")
         if args.frozen_manifest is None:

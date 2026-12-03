@@ -1,6 +1,6 @@
-# When agreement determines task benefit in collaborative learning
+# When relative agreement determines task benefit in collaborative learning
 
-Reproduction code and frozen experiment configurations for *When agreement determines task benefit in collaborative learning*.
+Reproduction code and frozen experiment configurations for *When relative agreement determines task benefit in collaborative learning*.
 
 ## Repository layout
 
@@ -49,26 +49,50 @@ python3 scripts/analyze_l96_enkf.py \
 
 ### 3. CIFAR-10 federated learning experiments (SI S7, S8, S11, S14–S16, GPU recommended)
 
-CIFAR-10 is loaded via `torchvision` from `data/raw/` (configurable via `dataset.root` in each YAML file).
+CIFAR-10 is loaded via `torchvision` from `data/raw/` (configurable via `dataset.root` in each YAML file). The `*_portable.yaml` configs below reproduce the exact frozen formal parameter matrices without requiring local pre-freeze manifest files, while the original `*_frozen.yaml` files remain archived in `configs/`.
 
 ```bash
 cd 02_cifar10_experiments
 
-# S7.1 / S7.2: Controlled common-mode pairs & history-directed shifts (ResNet20-GN)
-python3 scripts/run_common_mode_pairs.py --config configs/cifar10_common_mode_holdout_frozen.yaml --out results/common_mode
-python3 scripts/analyze_common_mode_pairs.py --result results/common_mode --out results/common_mode/analysis
+# S7.1 (Fig. 3A-B): Task-aligned common-mode pairs (ResNet20-GN; 10 seeds, dose 0.05, 1,200 pairs)
+python3 scripts/run_common_mode_pairs.py \
+  --config configs/cifar10_common_mode_holdout_portable.yaml \
+  --out results/common_mode_task_aligned
+python3 scripts/analyze_common_mode_pairs.py \
+  --result results/common_mode_task_aligned \
+  --out results/common_mode_task_aligned/analysis
 
-# S8: Equal-energy randomized common-mode masking
-python3 scripts/run_randomized_common_mode_masking.py --config configs/randomized_masking_formal_holdout.yaml --out results/randomized_masking
-python3 scripts/analyze_randomized_common_mode_masking.py --result results/randomized_masking --out results/randomized_masking/analysis
+# S7.2 (Fig. 3C): History-directed common-mode pairs (ResNet20-GN; 10 seeds 15001-15010, lags {4,8}, 5 doses 0.05-0.80, 6,000 pairs)
+python3 scripts/run_common_mode_pairs.py \
+  --config configs/cifar10_common_mode_history_portable.yaml \
+  --out results/common_mode_history
+python3 scripts/analyze_common_mode_pairs.py \
+  --result results/common_mode_history \
+  --out results/common_mode_history/analysis
 
-# S11: Natural delay/server crossings & finite-step learned-state validation
-python3 scripts/run_cifar.py --config configs/cifar10_natural_reversal_prospective_holdout.yaml --out results/natural_reversal
-python3 scripts/analyze_natural_reversal_holdout.py --result results/natural_reversal --out results/natural_reversal/analysis
-python3 scripts/run_learned_state_validation.py --config configs/cifar10_learned_state_validation_formal_20260922.yaml --out results/learned_state
-python3 scripts/analyze_learned_state_validation_formal.py --result results/learned_state --out results/learned_state/analysis
+# S8 (Fig. S1): Equal-energy randomized common-mode masking
+python3 scripts/run_randomized_common_mode_masking.py \
+  --config configs/randomized_masking_formal_holdout.yaml \
+  --out results/randomized_masking
+python3 scripts/analyze_randomized_common_mode_masking.py \
+  --result results/randomized_masking \
+  --out results/randomized_masking/analysis
 
-# S14-A: 120-round delay-attenuation selection (40 seeds; FedAvg, FedProx, FedAdam)
+# S11 (Figs. 2 & 4): Natural delay/server crossings & finite-step learned-state validation
+python3 scripts/run_cifar.py \
+  --config configs/cifar10_natural_reversal_prospective_holdout.yaml \
+  --out results/natural_reversal
+python3 scripts/analyze_natural_reversal_holdout.py \
+  --result results/natural_reversal \
+  --out results/natural_reversal/analysis
+python3 scripts/run_learned_state_validation.py \
+  --config configs/cifar10_learned_state_validation_formal_20260922.yaml \
+  --out results/learned_state
+python3 scripts/analyze_learned_state_validation_formal.py \
+  --result results/learned_state \
+  --out results/learned_state/analysis
+
+# S14-A (Fig. 6): 120-round delay-attenuation selection (40 seeds; FedAvg, FedProx, FedAdam)
 python3 scripts/run_fedavg_task_information_endpoint.py \
   --config configs/cifar10_fedavg_task_information_endpoint_portable.yaml \
   --out results/fedavg_120r --device cuda:0 --workers 2 --clean-output
@@ -79,19 +103,59 @@ python3 scripts/run_task_information_endpoint.py \
   --config configs/cifar10_fedadam_task_information_endpoint_portable.yaml \
   --out results/fedadam_120r --device cuda:0 --workers 2 --clean-output
 python3 scripts/analyze_task_information_endpoint.py --result results/fedavg_120r --out results/fedavg_120r/analysis
+python3 scripts/analyze_fedprox_task_information_endpoint.py --result results/fedprox_120r --out results/fedprox_120r/analysis
+python3 scripts/analyze_task_information_endpoint.py --result results/fedadam_120r --out results/fedadam_120r/analysis
 
-# S14-B: 600-round information increment (FedAvg & FedAdam)
-python3 scripts/run_information_increment.py --config configs/cifar10_information_increment_holdout_frozen.yaml --out results/info_inc_fedavg
-python3 scripts/run_information_increment.py --config configs/cifar10_fedadam_information_increment_holdout_frozen.yaml --out results/info_inc_fedadam
-python3 scripts/analyze_information_increment.py --result results/info_inc_fedavg --out results/info_inc_fedavg/analysis
+# S14-B: 600-round information increment (FedAvg & FedAdam: collect dev trajectories -> fit G/GM/GMR -> formal holdout)
+python3 scripts/run_information_increment.py \
+  --config configs/cifar10_natural_information_development.yaml \
+  --out results/info_inc_fedavg_dev
+python3 scripts/fit_information_selectors.py \
+  --development-result results/info_inc_fedavg_dev \
+  --out results/info_inc_fedavg_models
+python3 scripts/run_information_increment.py \
+  --config configs/cifar10_information_increment_holdout_portable.yaml \
+  --models results/info_inc_fedavg_models/models.json \
+  --out results/info_inc_fedavg
+python3 scripts/analyze_information_increment.py \
+  --result results/info_inc_fedavg \
+  --out results/info_inc_fedavg/analysis
+
+python3 scripts/run_information_increment.py \
+  --config configs/cifar10_fedadam_natural_information_development.yaml \
+  --out results/info_inc_fedadam_dev
+python3 scripts/fit_information_selectors.py \
+  --development-result results/info_inc_fedadam_dev \
+  --out results/info_inc_fedadam_models
+python3 scripts/run_information_increment.py \
+  --config configs/cifar10_fedadam_information_increment_holdout_portable.yaml \
+  --models results/info_inc_fedadam_models/models.json \
+  --out results/info_inc_fedadam
+python3 scripts/analyze_information_increment.py \
+  --result results/info_inc_fedadam \
+  --out results/info_inc_fedadam/analysis
 
 # S15: Fixed centered geometry rebasing gate
-python3 scripts/run_operator_consistent_task_response.py --config configs/cifar10_operator_consistent_task_response_safe_holdout_frozen.yaml --out results/fixed_geometry
-python3 scripts/analyze_operator_consistent_task_response.py --result results/fixed_geometry --out results/fixed_geometry/analysis
+python3 scripts/run_operator_consistent_task_response.py \
+  --config configs/cifar10_operator_consistent_task_response_safe_holdout_frozen.yaml \
+  --out results/fixed_geometry
+python3 scripts/analyze_operator_consistent_task_response.py \
+  --result results/fixed_geometry \
+  --out results/fixed_geometry/analysis
 
 # S16: Prospective crossing occurrence & single-choice retention
-python3 scripts/run_natural_crossing_prospective.py --config configs/cifar10_natural_crossing_prospective_formal_frozen.yaml --out results/prospective
-python3 scripts/run_natural_crossing_propagation.py --config configs/cifar10_natural_crossing_propagation_formal_frozen.yaml --out results/propagation
+python3 scripts/run_natural_crossing_prospective.py \
+  --config configs/cifar10_natural_crossing_prospective_formal_portable.yaml \
+  --out results/prospective
+python3 scripts/analyze_natural_crossing_prospective.py \
+  --result results/prospective \
+  --out results/prospective/analysis
+python3 scripts/run_natural_crossing_propagation.py \
+  --config configs/cifar10_natural_crossing_propagation_formal_portable.yaml \
+  --out results/propagation
+python3 scripts/analyze_natural_crossing_propagation.py \
+  --result results/propagation \
+  --out results/propagation/analysis
 ```
 
 ### 4. ERA5 regional weather prediction & diagonal preconditioners (SI S9, S12)

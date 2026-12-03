@@ -1,0 +1,107 @@
+dataset:
+  name: cifar10
+  root: data/raw
+  download: false
+  max_train_examples: null
+  validation_size: 5000
+  server_probe_size: 1000
+  server_audit_probe_size: 1000
+  split_seed: 20260717
+  probe_split_seed: 20260718
+  audit_split_seed: 20260719
+partition:
+  clients: 20
+  min_examples_per_client: 20
+experiment:
+  seeds:
+  - 15001
+  - 15002
+  - 15003
+  - 15004
+  - 15005
+  - 15006
+  - 15007
+  - 15008
+  - 15009
+  - 15010
+  rounds: 120
+  learning_rate: 0.05
+  local_epochs: 2
+  operators:
+  - fedavg
+  - fedprox
+  - fedadam
+  scenarios:
+  - name: weak_noniid
+    dirichlet_alpha: 5.0
+    client_fraction: 1.0
+    delay: 0
+  - name: moderate_noniid
+    dirichlet_alpha: 0.5
+    client_fraction: 0.5
+    delay: 0
+  - name: strong_learnable
+    dirichlet_alpha: 0.2
+    client_fraction: 0.5
+    delay: 1
+  - name: strong_delayed
+    dirichlet_alpha: 0.1
+    client_fraction: 0.25
+    delay: 2
+federated:
+  fedprox_mu: 0.01
+server_optimizer:
+  server_lr: 0.01
+  beta1: 0.9
+  beta2: 0.99
+  tau: 0.001
+training:
+  device: cuda:0
+  deterministic: true
+  width: 16
+  norm_groups: 8
+  batch_size: 128
+  max_batches_per_epoch: 20
+  momentum: 0.9
+  weight_decay: 0.0005
+  lr_schedule: cosine
+  lr_min_factor: 0.1
+evaluation:
+  interval: 10
+  batch_size: 256
+  max_validation_batches: null
+  max_test_batches: null
+probe:
+  batch_size: 256
+  max_batches: 4
+  audit_batch_size: 256
+  audit_max_batches: 4
+common_mode:
+  direction_source: task_blind_history
+  history_lags:
+  - 4
+  - 8
+  first_round: 20
+  last_round: 110
+  interval: 10
+  doses:
+  - 0.05
+  - 0.10
+  - 0.20
+  - 0.40
+  - 0.80
+  reference_floor_fraction: 0.05
+  absolute_norm_floor: 0.0
+protocol:
+  stage: formal_holdout
+  frozen: true
+  portable: true
+  requires_frozen_selection: false
+  independent_unit: seed
+  paired_unit: seed_operator_scenario_round_dose
+  audit_probe_unavailable_to_intervention: true
+  validation_and_test_unavailable_to_intervention: true
+  direction_selection_uses_current_task_gradient: false
+output:
+  save_checkpoints: false
+eps: 1.0e-12

@@ -191,7 +191,9 @@ def main() -> None:
         )
     manifest_path: Path | None = None
     manifest_sha256: str | None = None
-    if bool(protocol.get("requires_frozen_selection", False)):
+    if bool(protocol.get("requires_frozen_selection", False)) and not bool(
+        protocol.get("portable", False)
+    ):
         if args.frozen_manifest is None:
             parser.error("Formal holdout requires --frozen-manifest")
         manifest_path = Path(args.frozen_manifest).resolve()

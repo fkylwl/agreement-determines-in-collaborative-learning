@@ -37,7 +37,7 @@ def load_config(result: Path) -> tuple[dict[str, Any], str, str | None]:
     config = metadata["config"]
     signature = str(metadata["design_signature"])
     stage = str(config["protocol"].get("stage", "")).lower()
-    if stage != "formal_holdout":
+    if stage != "formal_holdout" or bool(config.get("protocol", {}).get("portable", False)):
         return config, signature, None
     manifest_name = metadata.get("frozen_manifest_path")
     manifest_hash = metadata.get("frozen_manifest_sha256")
